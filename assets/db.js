@@ -61,8 +61,8 @@ function seedDB(){
   const db = {
     v:1,
     users:[
-      {id:'u-demo', username:'demo', password:'demo123', wa:'0812000000', saldo:100000, vip:'biasa', kingPermanent:false, createdAt:nowISO()},
-      {id:'u-sultan', username:'sultan', password:'sultan123', wa:'0812111111', saldo:500000, vip:'gold', kingPermanent:false, createdAt:nowISO()},
+      {id:'u-demo', username:'demo', password:'demo123', nama:'Demo Member', email:'demo@example.com', wa:'0812000000', phone:'0812000000', saldo:100000, vip:'biasa', kingPermanent:false, referralCode:'DEMO1200', referralRewarded:false, createdAt:nowISO()},
+      {id:'u-sultan', username:'sultan', password:'sultan123', nama:'Sultan Member', email:'sultan@example.com', wa:'0812111111', phone:'0812111111', saldo:500000, vip:'gold', kingPermanent:false, referralCode:'SULTAN1111', referralRewarded:false, createdAt:nowISO()},
     ],
     categories, groups, products,
     rekenings:[
@@ -73,8 +73,8 @@ function seedDB(){
     transactions:[],
     vipConfig:{
       biasa:{nama:'Biasa', diskon:'Harga normal', biaya:0, durasi:'Selamanya'},
-      silver:{nama:'Silver', diskon:'Hemat ±2%', biaya:25000, durasi:'30 hari'},
-      gold:{nama:'Gold', diskon:'Hemat ±5%', biaya:75000, durasi:'30 hari'},
+      silver:{nama:'Silver', diskon:'Hemat ±2%', biaya:50000, durasi:'3 bulan'},
+      gold:{nama:'Gold', diskon:'Hemat ±5%', biaya:150000, durasi:'6 bulan'},
       king:{nama:'KiNg 👑 PERMANENT', diskon:'Hemat ±10% selamanya', biaya:250000, durasi:'Permanen / seumur hidup'},
     },
     admin:{username:'admin', password:'admin123'}
@@ -82,7 +82,19 @@ function seedDB(){
   localStorage.setItem(DB_KEY, JSON.stringify(db));
   return db;
 }
-function loadDB(){ try{ const raw=localStorage.getItem(DB_KEY); if(!raw) return seedDB(); const db=JSON.parse(raw); if(!db.v) return seedDB(); return db; }catch(e){ return seedDB(); } }
+function migrateDB(db){
+  db.users=db.users||[]; db.transactions=db.transactions||[];
+  db.vipConfig=db.vipConfig||{};
+  Object.assign(db.vipConfig,{silver:{nama:'Silver',diskon:'Hemat ±2%',biaya:50000,durasi:'3 bulan'},gold:{nama:'Gold',diskon:'Hemat ±5%',biaya:150000,durasi:'6 bulan'},king:{nama:'KiNg 👑 PERMANENT',diskon:'Hemat ±10% selamanya',biaya:250000,durasi:'Permanen / seumur hidup'}});
+  db.users.forEach(u=>{
+    u.nama=u.nama||u.name||u.username; u.phone=u.phone||u.wa||''; u.wa=u.wa||u.phone; u.email=u.email||'';
+    u.referralCode=u.referralCode||('PPOB'+String(u.id||uid('R')).replace(/[^a-z0-9]/gi,'').slice(-8).toUpperCase());
+    if(u.referralRewarded===undefined)u.referralRewarded=false;
+    if((u.vip==='silver'||u.vip==='gold')&&u.vipExpiresAt&&Date.parse(u.vipExpiresAt)<=Date.now()){u.vip='biasa';u.vipExpiresAt=null;}
+  });
+  return db;
+}
+function loadDB(){ try{ const raw=localStorage.getItem(DB_KEY); if(!raw) return seedDB(); const db=JSON.parse(raw); if(!db.v) return seedDB(); return migrateDB(db); }catch(e){ return seedDB(); } }
 function saveDB(db){ localStorage.setItem(DB_KEY, JSON.stringify(db)); }
 function getSession(){ return localStorage.getItem('ppob_session')||null; }
 function setSession(username){ username?localStorage.setItem('ppob_session',username):localStorage.removeItem('ppob_session'); }
@@ -90,3 +102,5 @@ function currentUser(db){ const u=getSession(); if(!u) return null; return db.us
 function addTrx(db, t){ db.transactions.unshift(Object.assign({id:uid('TRX'), createdAt:nowISO()}, t)); }
 function genSN(){ const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s=''; for(let i=0;i<16;i++){ s+=c[Math.floor(Math.random()*c.length)]; if((i+1)%4===0&&i<15)s+='-'; } return s; }
 function genToken20(){ let s=''; for(let i=0;i<20;i++) s+=Math.floor(Math.random()*10); return s.replace(/(\d{4})(?=\d)/g,'$1 '); }
+/* Load progressive member features after the inline app scripts have defined their handlers. */
+document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('script');s.src='assets/member-features.js';document.head.appendChild(s);},{once:true});
