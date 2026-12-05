@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>PPOBKu — Pulsa, Data, PLN, MLBB, FF & Voucher</title>
+<link rel="stylesheet" href="assets/style.css"/>
+</head>
+<body>
+<div class="topbar"><div class="topbar-inner">
+  <div class="logo">⚡PPOBKu<small>Pulsa • Data • PLN • MLBB • FF • Voucher</small></div>
+  <div class="spacer"></div>
+  <div class="saldo-pill" id="saldoPill" onclick="go('akun')">💰 Rp 0</div>
+  <button class="btn btn-sm" style="background:#fff;color:#6c5ce7" id="authBtn" onclick="openAuth()">Masuk</button>
+</div></div>
+
+<div class="container">
+  <!-- AUTH BANNER -->
+  <div class="card" id="authBanner" style="border:2px dashed #a29bfe;background:#f5f3ff">
+    <b>👋 Selamat datang di PPOBKu</b>
+    <div class="muted">Semua pembelian memakai <b>saldo member</b>. Daftar gratis, topup via rekening admin, bisa <b>kirim & tarik saldo</b>. Akun demo: <b>demo / demo123</b></div>
+    <div style="margin-top:10px;display:flex;gap:8px">
+      <button class="btn btn-primary btn-sm" onclick="openAuth('login')">Masuk</button>
+      <button class="btn btn-ghost btn-sm" onclick="openAuth('register')">Daftar Gratis</button>
+    </div>
+  </div>
+
+  <!-- HOME -->
+  <section id="view-home">
+    <div class="menu-grid">
+      <div class="menu-item active" data-cat="all" onclick="filterCat('all',this)"> <span class="ico">🛍️</span>Semua</div>
+      <div class="menu-item" data-cat="c-pulsa" onclick="filterCat('c-pulsa',this)"><span class="ico">📱</span>Pulsa</div>
+      <div class="menu-item" data-cat="c-data" onclick="filterCat('c-data',this)"><span class="ico">🌐</span>Data</div>
+      <div class="menu-item" data-cat="c-pln" onclick="filterCat('c-pln',this)"><span class="ico">⚡</span>PLN</div>
+      <div class="menu-item" data-cat="c-game" onclick="filterCat('c-game',this)"><span class="ico">🎮</span>Game</div>
+      <div class="menu-item" onclick="go('topup')"><span class="ico">💰</span>Topup</div>
+      <div class="menu-item" onclick="go('kirim')"><span class="ico">📤</span>Kirim</div>
+      <div class="menu-item" onclick="go('vip')"><span class="ico">👑</span>VIP</div>
+      <div class="menu-item" onclick="go('tarik')"><span class="ico">🏧</span>Tarik</div>
+      <div class="menu-item" onclick="go('riwayat')"><span class="ico">🧾</span>Riwayat</div>
+    </div>
+    <div class="searchbar"><input id="search" placeholder="🔎 Cari: pulsa 10, MLBB, FF, PLN..." oninput="renderProducts()"/></div>
+    <div id="groupChips" style="margin:6px 0"></div>
+    <div class="card muted" id="vipInfo">Login untuk lihat harga sesuai VIP kamu (Biasa / Silver / Gold / <b>KiNg Permanent</b>).</div>
+    <div class="prod-grid" id="prodGrid"></div>
+  </section>
+
+  <!-- TOPUP -->
+  <section id="view-topup" style="display:none">
+    <div class="card"><h3>💰 Topup Saldo (via Rekening Admin)</h3>
+      <div class="muted">Transfer ke salah satu rekening, lalu isi form. Admin verifikasi di panel admin → saldo masuk.</div>
+      <div id="rekList" style="margin-top:10px"></div>
+      <label>Nominal Topup</label><input id="topNom" type="number" placeholder="cth 50000"/>
+      <label>Rekening Tujuan</label><select id="topRek"></select>
+      <label>Bukti / Keterangan (no. ref opsional)</label><input id="topKet" placeholder="cth: DANA a.n Budi 10:21"/>
+      <button class="btn btn-green btn-block" onclick="reqTopup()">Kirim Request Topup</button>
+    </div>
+    <div class="card"><h3>📋 Riwayat Topup Saya</h3><div id="topHist"></div></div>
+  </section>
+
+  <!-- KIRIM -->
+  <section id="view-kirim" style="display:none">
+    <div class="card"><h3>📤 Kirim Saldo ke Member</h3>
+      <div class="muted">Instant, tanpa admin. Biaya transfer Rp 0.</div>
+      <label>Username Tujuan</label><input id="kirUser" placeholder="cth: sultan"/>
+      <label>Nominal</label><input id="kirNom" type="number" placeholder="cth 20000"/>
+      <button class="btn btn-primary btn-block" onclick="kirimSaldo()">Kirim Sekarang</button>
+    </div>
+  </section>
+
+  <!-- TARIK -->
+  <section id="view-tarik" style="display:none">
+    <div class="card"><h3>🏧 Tarik Saldo (Withdraw)</h3>
+      <div class="muted">Request penarikan ke DANA / bank. Admin proses manual.</div>
+      <label>Nominal Penarikan (min Rp 10.000)</label><input id="wdNom" type="number" placeholder="cth 50000"/>
+      <label>Tujuan Penarikan</label><input id="wdTujuan" placeholder="cth: DANA 0821xxxx / BCA 821xxxx"/>
+      <button class="btn btn-orange btn-block" onclick="reqWithdraw()">Request Penarikan</button>
+    </div>
+    <div class="card"><h3>📋 Riwayat Penarikan</h3><div id="wdHist"></div></div>
+  </section>
+
+  <!-- RIWAYAT -->
+  <section id="view-riwayat" style="display:none">
+    <div class="card"><h3>🧾 Data Pembelian & Mutasi Saya</h3>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+        <span class="chip active" onclick="setHistFilter('all',this)">Semua</span>
+        <span class="chip" onclick="setHistFilter('pembelian',this)">Pembelian</span>
+        <span class="chip" onclick="setHistFilter('topup',this)">Topup</span>
+        <span class="chip" onclick="setHistFilter('kirim',this)">Kirim/Terima</span>
+        <span class="chip" onclick="setHistFilter('tarik',this)">Tarik</span>
+      </div>
+      <div id="histList"></div>
+    </div>
+  </section>
+
+  <!-- AKUN / VIP -->
+  <section id="view-akun" style="display:none">
+    <div class="card"><h3>👤 Akun Saya</h3><div id="akunBox"></div>
+      <div style="display:flex;gap:8px;margin-top:10px"><button class="btn btn-ghost btn-sm" onclick="logout()">Keluar</button><button class="btn btn-primary btn-sm" onclick="go('vip')">👑 Upgrade VIP</button></div>
+    </div>
+    <div id="vipMini"></div>
+  </section>
+  <section id="view-vip" style="display:none"></section>
+</div>
+
+<nav class="tabs">
+  <div class="tab active" onclick="go('home',this)"><span class="ico">🏠</span>Home</div>
+  <div class="tab" onclick="go('topup',this)"><span class="ico">💰</span>Topup</div>
+  <div class="tab" onclick="go('kirim',this)"><span class="ico">📤</span>Kirim</div>
+  <div class="tab" onclick="go('riwayat',this)"><span class="ico">🧾</span>Riwayat</div>
+  <div class="tab" onclick="go('akun',this)"><span class="ico">👤</span>Akun</div>
+</nav>
+
+<!-- MODAL AUTH -->
+<div class="modal-bg" id="mAuth"><div class="modal">
+  <h3 id="authTitle">Masuk Member</h3><div class="muted">Belum punya akun? Klik Daftar.</div>
+  <div style="display:flex;gap:8px;margin:10px 0"><button class="btn btn-ghost btn-sm" onclick="setAuthMode('login')">Masuk</button><button class="btn btn-ghost btn-sm" onclick="setAuthMode('register')">Daftar</button></div>
+  <div id="regFields" style="display:none"><label>No. WA</label><input id="aWa" placeholder="08xxxx"/></div>
+  <label>Username</label><input id="aUser" placeholder="username"/>
+  <label>Password</label><input id="aPass" type="password" placeholder="password"/>
+  <button class="btn btn-primary btn-block" onclick="submitAuth()">Lanjut</button>
+  <button class="btn btn-block" style="background:none;color:#64748b" onclick="closeModal('mAuth')">Batal</button>
+</div></div>
+
+<!-- MODAL BELI -->
+<div class="modal-bg" id="mBuy"><div class="modal">
+  <h3 id="buyTitle">Beli Produk</h3><div id="buyBox"></div>
+  <label id="tujuanLabel">No. HP / ID Game + Server</label><input id="buyTujuan" placeholder="cth: 0812xxxx / 12345678 (1234) untuk MLBB"/>
+  <button class="btn btn-green btn-block" onclick="confirmBuy()">Bayar Pakai Saldo</button>
+  <button class="btn btn-block" style="background:none;color:#64748b" onclick="closeModal('mBuy')">Batal</button>
+</div></div>
+
+<div class="toast" id="toast"></div>
+<div style="text-align:center;padding:0 0 90px;color:#94a3b8;font-size:12px">PPOBKu • <a href="admin.html">Masuk Admin</a></div>
+
+<script src="assets/db.js"></script>
+<script>
+let DB=loadDB(), authMode='login', activeCat='all', activeGroup='all', histFilter='all', buyId=null;
+const $=id=>document.getElementById(id);
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._x);t._x=setTimeout(()=>t.classList.remove('show'),2200);}
+function openAuth(m){authMode=m||'login';setAuthMode(authMode);$('mAuth').classList.add('open');}
+function closeModal(id){$(id).classList.remove('open');}
+function setAuthMode(m){authMode=m;$('authTitle').textContent=m==='login'?'Masuk Member':'Daftar Member Baru';$('regFields').style.display=m==='register'?'block':'none';}
+function submitAuth(){
+  DB=loadDB();const u=$('aUser').value.trim().toLowerCase(),p=$('aPass').value,w=$('aWa').value.trim();
+  if(!u||!p) return toast('Isi username & password');
+  if(authMode==='register'){
+    if(DB.users.find(x=>x.username===u)) return toast('Username sudah dipakai');
+    DB.users.push({id:uid('U'),username:u,password:p,wa:w,saldo:0,vip:'biasa',kingPermanent:false,createdAt:nowISO()});
+    saveDB(DB);setSession(u);closeModal('mAuth');refresh();toast('Pendaftaran sukses! Bonus: upgrade VIP untuk harga murah 🎉');
+  }else{
+    const f=DB.users.find(x=>x.username===u&&x.password===p);
+    if(!f) return toast('Username/password salah (coba demo/demo123)');
+    setSession(u);closeModal('mAuth');refresh();toast('Selamat datang, '+u+'!');
+  }
+}
+function logout(){setSession(null);refresh();toast('Kamu sudah keluar');}
+function needLogin(){if(!currentUser(DB)){openAuth('login');toast('Masuk dulu ya');return true;}return false;}
+function go(v,el){
+  ['home','topup','kirim','tarik','riwayat','akun','vip'].forEach(k=>{const s=$('view-'+k);if(s)s.style.display='none';});
+  const t=$('view-'+v);if(t)t.style.display='block';
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));if(el)el.classList.add('active');
+  if(v==='vip') renderVIP(); if(v==='topup')renderTopup(); if(v==='riwayat')renderHist(); if(v==='akun')renderAkun(); if(v==='home')renderProducts();
+  if(v==='tarik')renderWithdraw(); window.scrollTo({top:0,behavior:'smooth'});
+}
+function filterCat(c,el){activeCat=c;activeGroup='all';document.querySelectorAll('.menu-item[data-cat]').forEach(x=>x.classList.remove('active'));if(el)el.classList.add('active');renderProducts();}
+function setGroup(g,el){activeGroup=g;document.querySelectorAll('#groupChips .chip').forEach(x=>x.classList.remove('active'));if(el)el.classList.add('active');renderProducts();}
+function vipBadge(v){return `<span class="badge b-${v}">${v==='king'?'👑 KiNg':v.toUpperCase()}</span>`;}
+function refresh(){
+  DB=loadDB();const me=currentUser(DB);
+  $('authBanner').style.display=me?'none':'block';
+  $('authBtn').textContent=me?('👤 '+me.username):'Masuk';
+  $('saldoPill').textContent=me?('💰 '+rupiah(me.saldo)+' • '+me.vip.toUpperCase()):'💰 Rp 0';
+  $('vipInfo').innerHTML=me?(`Harga tampil sesuai VIP kamu ${vipBadge(me.vip)}. Upgrade ke <b>Silver/Gold</b> lebih hemat, <b>KiNg 👑 permanent</b> termurah selamanya.`):'Login untuk lihat harga sesuai VIP kamu (Biasa / Silver / Gold / <b>KiNg Permanent</b>).';
+  renderProducts();renderTopup();renderAkun();renderVIP();
+}
+function renderProducts(){
+  DB=loadDB();const me=currentUser(DB);const vip=me?me.vip:'biasa';const q=($('search').value||'').toLowerCase();
+  const groups=DB.groups.filter(g=>activeCat==='all'||g.categoryId===activeCat);
+  $('groupChips').innerHTML=`<span class="chip ${activeGroup==='all'?'active':''}" onclick="setGroup('all',this)">Semua</span>`+groups.map(g=>`<span class="chip ${activeGroup===g.id?'active':''}" onclick="setGroup('${g.id}',this)">${g.nama}</span>`).join('');
+  let list=DB.products.filter(p=>{
+    const g=DB.groups.find(x=>x.id===p.groupId);if(!g)return false;
+    if(activeCat!=='all'&&g.categoryId!==activeCat)return false;
+    if(activeGroup!=='all'&&p.groupId!==activeGroup)return false;
+    if(q&&!(p.nama+' '+p.kode).toLowerCase().includes(q))return false;
+    return true;
+  });
+  $('prodGrid').innerHTML=list.length?list.map(p=>{
+    const g=DB.groups.find(x=>x.id===p.groupId);
+    return `<div class="prod"><div class="muted" style="font-size:11px">${g?g.nama:''} • ${p.kode}</div>
+    <div class="pname">${p.nama}</div><div class="price">${rupiah(priceFor(p,vip))}</div>
+    <div class="stock">Stok: ${p.stok>0?p.stok:'HABIS'} ${me&&vip!=='biasa'?`<br><s>${rupiah(p.hargaBiasa)}</s> hemat!`:''}</div>
+    <button class="btn ${p.stok>0?'btn-primary':'btn-ghost'} btn-sm" ${p.stok>0?'':'disabled'} onclick="openBuy('${p.id}')">${p.stok>0?'Beli':'Habis'}</button></div>`;
+  }).join(''):'<div class="card muted">Produk tidak ditemukan.</div>';
+}
+function openBuy(id){
+  if(needLogin())return;DB=loadDB();const me=currentUser(DB);const p=DB.products.find(x=>x.id===id);if(!p)return;
+  buyId=id;const h=priceFor(p,me.vip);
+  $('buyTitle').textContent=p.nama;
+  $('tujuanLabel').textContent=p.tipe==='game'?'ID Game + Server / Nickname':(p.tipe==='pln'?'No. Meter / ID Pelanggan':'No. HP Tujuan');
+  $('buyBox').innerHTML=`<div class="kv"><span>Harga (${me.vip.toUpperCase()})</span><b>${rupiah(h)}</b></div><div class="kv"><span>Saldo kamu</span><b>${rupiah(me.saldo)}</b></div><div class="kv"><span>Sisa stok</span><b>${p.stok}</b></div><div class="kv"><span>Estimasi SN/Token</span><span class="muted">otomatis setelah bayar</span></div>`;
+  $('buyTujuan').value='';$('mBuy').classList.add('open');
+}
+function confirmBuy(){
+  DB=loadDB();const me=currentUser(DB);const p=DB.products.find(x=>x.id===buyId);const tujuan=$('buyTujuan').value.trim();
+  if(!p)return;if(!tujuan)return toast('Isi nomor tujuan / ID game dulu');
+  if(p.stok<=0)return toast('Stok habis');
+  const h=priceFor(p,me.vip);if(me.saldo<h)return toast('Saldo kurang. Topup dulu ya. Kurang '+rupiah(h-me.saldo));
+  me.saldo-=h;p.stok-=1;
+  const isPLN=p.tipe==='pln';const sn=isPLN?genToken20():genSN();
+  addTrx(DB,{userId:me.id,username:me.username,jenis:'pembelian',produkNama:p.nama,tujuan,nominal:h,status:'sukses',sn,ket:`${p.kode} • ${me.vip}`});
+  saveDB(DB);closeModal('mBuy');refresh();renderHist();
+  alert(`✅ Pembelian SUKSES\n\n${p.nama}\nTujuan: ${tujuan}\nBayar: ${rupiah(h)}\n${isPLN?'Token PLN':'SN'}: ${sn}\nSisa saldo: ${rupiah(me.saldo)}`);
+  go('riwayat');
+}
+/* TOPUP / KIRIM / TARIK */
+function renderTopup(){
+  DB=loadDB();const me=currentUser(DB);
+  $('rekList').innerHTML=DB.rekenings.map(r=>`<div class="kv"><span><b>${r.bank}</b> • ${r.nomor}<br><span class="muted">${r.atasNama}</span></span><button class="btn btn-ghost btn-sm" onclick="copyTxt('${r.nomor}')">Salin</button></div>`).join('')||'<div class="muted">Belum ada rekening.</div>';
+  $('topRek').innerHTML=DB.rekenings.map(r=>`<option value="${r.bank} ${r.nomor}">${r.bank} — ${r.nomor}</option>`).join('');
+  if(!me){$('topHist').innerHTML='<div class="muted">Masuk untuk lihat riwayat.</div>';return;}
+  const h=DB.transactions.filter(t=>t.username===me.username&&t.jenis==='topup');
+  $('topHist').innerHTML=h.length?h.map(t=>`<div class="kv"><span>${fmtDate(t.createdAt)} • <b>${rupiah(t.nominal)}</b><br><span class="muted">${t.ket||''}</span></span><span class="badge ${t.status==='sukses'?'b-ok':t.status==='pending'?'b-pending':'b-fail'}">${t.status}</span></div>`).join(''):'<div class="muted">Belum ada topup.</div>';
+}
+function copyTxt(s){navigator.clipboard&&navigator.clipboard.writeText(s);toast('Disalin: '+s);}
+function reqTopup(){
+  if(needLogin())return;DB=loadDB();const me=currentUser(DB);
+  const n=Number($('topNom').value),rek=$('topRek').value,ket=$('topKet').value.trim();
+  if(!n||n<10000)return toast('Minimal topup Rp 10.000');
+  addTrx(DB,{userId:me.id,username:me.username,jenis:'topup',produkNama:'Topup Saldo',tujuan:rek,nominal:n,status:'pending',ket:ket||'Menunggu verifikasi admin'});
+  saveDB(DB);$('topNom').value='';$('topKet').value='';refresh();toast('Request topup terkirim. Tunggu verifikasi admin ⏳');
+}
+function kirimSaldo(){
+  if(needLogin())return;DB=loadDB();const me=currentUser(DB);
+  const u=$('kirUser').value.trim().toLowerCase(),n=Number($('kirNom').value);
+  if(!u||!n||n<1000)return toast('Isi username & nominal (min Rp 1.000)');
+  if(u===me.username)return toast('Tidak bisa kirim ke diri sendiri');
+  const t=DB.users.find(x=>x.username===u);if(!t)return toast('Username tidak ditemukan');
+  if(me.saldo<n)return toast('Saldo tidak cukup');
+  me.saldo-=n;t.saldo+=n;
+  addTrx(DB,{userId:me.id,username:me.username,jenis:'kirim',produkNama:'Kirim ke '+u,tujuan:u,nominal:n,status:'sukses',ket:'Kirim saldo'});
+  addTrx(DB,{userId:t.id,username:t.username,jenis:'kirim',produkNama:'Terima dari '+me.username,tujuan:me.username,nominal:n,status:'sukses',ket:'Terima saldo'});
+  saveDB(DB);$('kirUser').value='';$('kirNom').value='';refresh();toast(`Berhasil kirim ${rupiah(n)} ke ${u} ✅`);
+}
+function renderWithdraw(){
+  DB=loadDB();const me=currentUser(DB);if(!me){$('wdHist').innerHTML='<div class="muted">Masuk dulu.</div>';return;}
+  const h=DB.transactions.filter(t=>t.username===me.username&&t.jenis==='tarik');
+  $('wdHist').innerHTML=h.length?h.map(t=>`<div class="kv"><span>${fmtDate(t.createdAt)} • <b>${rupiah(t.nominal)}</b><br><span class="muted">${t.tujuan||''}</span></span><span class="badge ${t.status==='sukses'?'b-ok':t.status==='pending'?'b-pending':'b-fail'}">${t.status}</span></div>`).join(''):'<div class="muted">Belum ada penarikan.</div>';
+}
+function reqWithdraw(){
+  if(needLogin())return;DB=loadDB();const me=currentUser(DB);
+  const n=Number($('wdNom').value),tj=$('wdTujuan').value.trim();
+  if(!n||n<10000)return toast('Minimal tarik Rp 10.000');if(!tj)return toast('Isi tujuan penarikan');
+  if(me.saldo<n)return toast('Saldo tidak cukup');
+  me.saldo-=n;
+  addTrx(DB,{userId:me.id,username:me.username,jenis:'tarik',produkNama:'Tarik saldo',tujuan:tj,nominal:n,status:'pending',ket:'Menunggu proses admin'});
+  saveDB(DB);$('wdNom').value='';$('wdTujuan').value='';refresh();renderWithdraw();toast('Request tarik dikirim ⏳');
+}
+/* RIWAYAT + AKUN + VIP */
+function setHistFilter(f,el){histFilter=f;document.querySelectorAll('#view-riwayat .chip').forEach(x=>x.classList.remove('active'));el.classList.add('active');renderHist();}
+function renderHist(){
+  DB=loadDB();const me=currentUser(DB);if(!me){$('histList').innerHTML='<div class="muted">Masuk untuk lihat riwayat.</div>';return;}
+  let h=DB.transactions.filter(t=>t.username===me.username);
+  if(histFilter==='kirim')h=h.filter(t=>t.jenis==='kirim');
+  else if(histFilter!=='all')h=h.filter(t=>t.jenis===histFilter);
+  $('histList').innerHTML=h.length?h.slice(0,100).map(t=>`<div class="kv"><span><b>${t.produkNama||t.jenis}</b> • ${rupiah(t.nominal)}<br><span class="muted">${fmtDate(t.createdAt)}${t.tujuan?' • '+t.tujuan:''}${t.sn?'<br>SN: <b>'+t.sn+'</b>':''}</span></span><span class="badge ${t.status==='sukses'?'b-ok':t.status==='pending'?'b-pending':'b-fail'}">${t.status}</span></div>`).join(''):'<div class="muted">Belum ada data.</div>';
+}
+function renderAkun(){
+  DB=loadDB();const me=currentUser(DB);if(!me){$('akunBox').innerHTML='<div class="muted">Belum masuk. <a href="#" onclick="openAuth();return false">Masuk di sini</a></div>';return;}
+  $('akunBox').innerHTML=`<div class="kv"><span>Username</span><b>${me.username}</b></div><div class="kv"><span>WA</span><b>${me.wa||'-'}</b></div><div class="kv"><span>Saldo</span><b style="color:#00b894">${rupiah(me.saldo)}</b></div><div class="kv"><span>VIP</span>${vipBadge(me.vip)}${me.kingPermanent?' <span class="muted">(permanent)</span>':''}</div><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn btn-green btn-sm" onclick="go('topup')">+ Topup</button><button class="btn btn-ghost btn-sm" onclick="go('kirim')">Kirim Saldo</button><button class="btn btn-orange btn-sm" onclick="go('tarik')">Tarik Saldo</button></div>`;
+}
+function renderVIP(){
+  DB=loadDB();const me=currentUser(DB);const c=DB.vipConfig;
+  const card=(k,cls)=>`<div class="vip-card ${cls}"><h3>${k==='king'?'👑 ':'⭐ '}${c[k].nama}</h3><div style="font-size:13px;opacity:.95">${c[k].diskon} • ${c[k].durasi}</div><div style="font-size:18px;font-weight:800;margin:6px 0">${c[k].biaya===0?'GRATIS':rupiah(c[k].biaya)+(k==='king'?' sekali bayar':' /30 hari')}</div>${me?(me.vip===k?'<span class="badge b-ok">AKTIF</span>':`<button class="btn btn-sm" style="background:#fff;color:#333" onclick="buyVIP('${k}')">Aktifkan ${c[k].nama}</button>`):'<div class="muted" style="color:#fff">Masuk untuk upgrade</div>'}</div>`;
+  $('view-vip').innerHTML=`<div class="card"><h3>👑 Level VIP — Makin tinggi makin murah</h3><div class="muted">Silver hemat ±2% • Gold hemat ±5% • <b>KiNg hemat ±10% & PERMANENT selamanya</b>. Bayar sekali pakai saldo.</div></div>`+card('biasa','vip-biasa')+card('silver','vip-silver')+card('gold','vip-gold')+card('king','vip-king');
+  const av=$('view-akun');if(av&&$('view-vip')){/* keep akun vip preview */}
+  if($('view-vip')&&$('view-akun').style.display!=='none'){$('view-vip').innerHTML+='';}
+  const mini=$('vipMini'); if(mini) mini.innerHTML=$('view-vip').innerHTML.replaceAll('buyVIP','buyVIP');
+}
+function buyVIP(k){
+  if(needLogin())return;DB=loadDB();const me=currentUser(DB);const c=DB.vipConfig[k];
+  if(me.vip===k&&!(k==='king'))return toast('Kamu sudah '+k);
+  if(k==='king'&&me.kingPermanent)return toast('Kamu sudah KiNg Permanent 👑');
+  if(me.saldo<c.biaya)return toast('Saldo kurang untuk '+c.nama+'. Topup dulu.');
+  me.saldo-=c.biaya;me.vip=k;if(k==='king')me.kingPermanent=true;
+  addTrx(DB,{userId:me.id,username:me.username,jenis:'upgrade_vip',produkNama:'Upgrade '+c.nama,tujuan:c.nama,nominal:c.biaya,status:'sukses',ket:k==='king'?'Permanent selamanya':'Berlaku 30 hari'});
+  saveDB(DB);refresh();toast(`Selamat! Kamu sekarang ${c.nama} 🎉`);
+}
+refresh();
+</script>
+</body>
+</html>

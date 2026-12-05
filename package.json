@@ -1,0 +1,10 @@
+{
+  "name": "ppob-saldo-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Web PPOB Pulsa, Paket Data, Token Listrik, Games & Voucher - sistem saldo member + admin database + VIP",
+  "scripts": {
+    "dev": "npx serve .",
+    "build": "echo 'Static site - no build needed'"
+  }
+}
