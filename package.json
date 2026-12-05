@@ -5,6 +5,6 @@
   "description": "Web PPOB Pulsa, Paket Data, Token Listrik, Games & Voucher - sistem saldo member + admin database + VIP",
   "scripts": {
     "dev": "npx serve .",
-    "build": "echo 'Static site - no build needed'"
+    "build": "rm -rf public && mkdir -p public && cp index.html admin.html public/ && cp -R assets public/assets"
   }
 }
