@@ -16,16 +16,6 @@
 </div></div>
 
 <div class="container">
-  <!-- AUTH BANNER -->
-  <div class="card" id="authBanner" style="border:2px dashed #a29bfe;background:#f5f3ff">
-    <b>👋 Selamat datang di PPOBKu</b>
-    <div class="muted">Semua pembelian memakai <b>saldo member</b>. Daftar gratis, topup via rekening admin, bisa <b>kirim & tarik saldo</b>. Akun demo: <b>demo / demo123</b></div>
-    <div style="margin-top:10px;display:flex;gap:8px">
-      <button class="btn btn-primary btn-sm" onclick="openAuth('login')">Masuk</button>
-      <button class="btn btn-ghost btn-sm" onclick="openAuth('register')">Daftar Gratis</button>
-    </div>
-  </div>
-
   <!-- HOME -->
   <section id="view-home">
     <div class="menu-grid">
@@ -151,7 +141,7 @@ function submitAuth(){
     saveDB(DB);setSession(u);closeModal('mAuth');refresh();toast('Pendaftaran sukses! Bonus: upgrade VIP untuk harga murah 🎉');
   }else{
     const f=DB.users.find(x=>x.username===u&&x.password===p);
-    if(!f) return toast('Username/password salah (coba demo/demo123)');
+    if(!f) return toast('Username/password salah');
     setSession(u);closeModal('mAuth');refresh();toast('Selamat datang, '+u+'!');
   }
 }
@@ -169,7 +159,6 @@ function setGroup(g,el){activeGroup=g;document.querySelectorAll('#groupChips .ch
 function vipBadge(v){return `<span class="badge b-${v}">${v==='king'?'👑 KiNg':v.toUpperCase()}</span>`;}
 function refresh(){
   DB=loadDB();const me=currentUser(DB);
-  $('authBanner').style.display=me?'none':'block';
   $('authBtn').textContent=me?('👤 '+me.username):'Masuk';
   $('saldoPill').textContent=me?('💰 '+rupiah(me.saldo)+' • '+me.vip.toUpperCase()):'💰 Rp 0';
   $('vipInfo').innerHTML=me?(`Harga tampil sesuai VIP kamu ${vipBadge(me.vip)}. Upgrade ke <b>Silver/Gold</b> lebih hemat, <b>KiNg 👑 permanent</b> termurah selamanya.`):'Login untuk lihat harga sesuai VIP kamu (Biasa / Silver / Gold / <b>KiNg Permanent</b>).';
